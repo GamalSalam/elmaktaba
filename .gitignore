@@ -1,0 +1,23 @@
+# نظام / محرر
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Node (أدوات تطوير محلية فقط)
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# بيئة وأسرار (لا تُرفع أبداً)
+.env
+.env.*
+*.local
+*.pem
+*.key
+supabase/.temp/
+
+# ملفات مؤقتة
+*.tmp
+*.log

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فحص الاتصال والإعداد — مكتبة</title>
+  <style>
+    :root {
+      --navy: #14324b;
+      --teal: #0f8b8d;
+      --teal-dark: #0b6e70;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1c2b36;
+      --muted: #5d6f7e;
+      --line: #dbe4ea;
+      --ok: #1a7f37;
+      --ok-bg: #e7f6ec;
+      --fail: #b42318;
+      --fail-bg: #fdecea;
+      --warn: #8a6100;
+      --warn-bg: #fff6dd;
+      --run: #0b6e70;
+      --run-bg: #e3f4f4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 28px 16px 60px; }
+    header.page { margin-bottom: 20px; }
+    header.page h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--navy); }
+    header.page p { margin: 0; color: var(--muted); font-size: .95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(20, 50, 75, .05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--navy); }
+    .hint { font-size: .88rem; color: var(--muted); margin: 8px 0 0; }
+    .check-list { list-style: none; margin: 0; padding: 0; }
+    .check-list li {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 9px 0; border-bottom: 1px dashed var(--line);
+    }
+    .check-list li:last-child { border-bottom: 0; }
+    .badge {
+      flex: 0 0 auto; min-width: 74px; text-align: center;
+      font-size: .8rem; font-weight: 700; border-radius: 999px;
+      padding: 2px 10px; margin-top: 3px;
+    }
+    .badge.run { color: var(--run); background: var(--run-bg); }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); }
+    .badge.fail { color: var(--fail); background: var(--fail-bg); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); }
+    .check-body { flex: 1 1 auto; min-width: 0; }
+    .check-title { font-weight: 600; }
+    .check-detail { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
+    .check-detail:empty { display: none; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
+    input[type="email"], input[type="password"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 8px; font: inherit; background: #fff;
+    }
+    input:focus { outline: 2px solid rgba(15, 139, 141, .35); border-color: var(--teal); }
+    .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      font: inherit; font-weight: 700; cursor: pointer; border: 0;
+      border-radius: 8px; padding: 10px 20px;
+      background: var(--teal); color: #fff;
+    }
+    button:hover { background: var(--teal-dark); }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    button.secondary { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+    button.secondary:hover { background: var(--bg); }
+    .msg { font-size: .9rem; margin-top: 10px; }
+    .msg.err { color: var(--fail); }
+    .msg.ok { color: var(--ok); }
+    .session-box {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px 14px; margin-top: 12px; font-size: .92rem;
+    }
+    .session-box[hidden] { display: none; }
+    code {
+      font-family: Consolas, "Courier New", monospace; font-size: .85em;
+      background: #eef3f6; padding: 1px 6px; border-radius: 5px; direction: ltr;
+      display: inline-block;
+    }
+    footer { margin-top: 24px; font-size: .82rem; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="page">
+      <h1>فحص الاتصال والإعداد</h1>
+      <p>صفحة تشخيص للمرحلة الأولى: تتأكد أن قاعدة البيانات والصلاحيات ودخول المدير تعمل بشكل صحيح.</p>
+    </header>
+
+    <section class="card" aria-labelledby="h-conn">
+      <h2 id="h-conn">1) فحوصات الاتصال والقاعدة</h2>
+      <ul class="check-list" id="conn-checks"></ul>
+      <p class="hint">
+        إن ظهرت نتيجة «الجداول غير موجودة»: نفّذ ملفات الترحيل بالترتيب
+        <code>0001</code> ← <code>0005</code> كما في <code>docs/02-دليل-الإعداد-والتشغيل.md</code>.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="h-login">
+      <h2 id="h-login">2) دخول المدير</h2>
+      <form id="login-form" autocomplete="on" novalidate>
+        <div>
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" dir="ltr" required placeholder="admin@example.com">
+        </div>
+        <div>
+          <label for="password">كلمة المرور</label>
+          <input id="password" name="password" type="password" dir="ltr" required>
+        </div>
+        <div class="actions">
+          <button type="submit" id="login-btn">تسجيل الدخول</button>
+          <button type="button" class="secondary" id="logout-btn" hidden>تسجيل الخروج</button>
+        </div>
+      </form>
+      <div id="login-msg" class="msg" role="status"></div>
+
+      <div id="session-box" class="session-box" hidden>
+        <div><strong>الحساب:</strong> <span id="s-email"></span></div>
+        <div><strong>معرّف المستخدم:</strong> <code id="s-uid"></code></div>
+        <div><strong>الاسم في admin_users:</strong> <span id="s-name">—</span></div>
+        <div><strong>الصلاحية:</strong> <span id="s-admin"></span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-admin">
+      <h2 id="h-admin">3) فحوصات المدير (بعد تسجيل الدخول)</h2>
+      <ul class="check-list" id="admin-checks"></ul>
+      <p class="hint">تظهر هذه الفحوصات فقط بعد دخول حساب موجود في جدول <code>public.admin_users</code>.</p>
+    </section>
+
+    <footer>
+      نظام إدارة ومبيعات المكتبة — المرحلة الأولى (قاعدة البيانات والأساس). لا تُعرض أي مفاتيح سرية في هذه الصفحة.
+    </footer>
+  </div>
+
+  <script type="module">
+    import {
+      SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+    } from './js/config.js';
+    import {
+      supabase, isConfigured, keyLooksSecret, errorMessage,
+    } from './js/supabase.js';
+
+    const REST_URL = `${SUPABASE_URL}/rest/v1`;
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- أدوات العرض ----------
+    function renderCheck(listEl, id, title, status, detail = '') {
+      let li = listEl.querySelector(`[data-check="${id}"]`);
+      if (!li) {
+        li = document.createElement('li');
+        li.dataset.check = id;
+        li.innerHTML = '<span class="badge"></span><div class="check-body"><div class="check-title"></div><div class="check-detail"></div></div>';
+        listEl.appendChild(li);
+      }
+      const labels = { run: 'جارٍ…', ok: 'ناجح ✓', fail: 'فشل ✗', warn: 'تنبيه !' };
+      const badge = li.querySelector('.badge');
+      badge.className = `badge ${status}`;
+      badge.textContent = labels[status] || status;
+      li.querySelector('.check-title').textContent = title;
+      li.querySelector('.check-detail').textContent = detail || '';
+      return li;
+    }
+
+    function authHeaders() {
+      return {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        Accept: 'application/json',
+      };
+    }
+
+    async function restGet(path) {
+      const res = await fetch(`${REST_URL}${path}`, { headers: authHeaders() });
+      let body = null;
+      try { body = await res.json(); } catch { /* ignore */ }
+      return { status: res.status, ok: res.ok, body };
+    }
+
+    function detailOf(body) {
+      if (!body) return '';
+      if (typeof body === 'string') return body;
+      return [body.code, body.message || body.msg || body.hint || body.error_description].filter(Boolean).join(' — ');
+    }
+
+    // ---------- (1) فحوصات الاتصال ----------
+    async function runConnectionChecks() {
+      const list = $('conn-checks');
+      const checks = [];
+
+      // 1. الإعدادات
+      renderCheck(list, 'config', 'إعدادات الاتصال (js/config.js)', 'run');
+      if (keyLooksSecret(SUPABASE_PUBLISHABLE_KEY)) {
+        renderCheck(list, 'config', 'إعدادات الاتصال (js/config.js)', 'fail', 'المفتاح الموضوع في config.js مفتاح سري! أزلْه فوراً وضع Publishable key فقط.');
+        return;
+      }
+      if (!isConfigured()) {
+        renderCheck(list, 'config', 'إعدادات الاتصال (js/config.js)', 'fail', 'SUPABASE_URL أو SUPABASE_PUBLISHABLE_KEY غير صالح. راجع js/config.js.');
+        return;
+      }
+      renderCheck(list, 'config', 'إعدادات الاتصال (js/config.js)', 'ok', `العنوان: ${SUPABASE_URL}`);
+
+      // 2. خدمة المصادقة
+      renderCheck(list, 'auth', 'الاتصال بخدمة المصادقة (Auth)', 'run');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+        if (res.ok) {
+          const s = await res.json();
+          const emailOn = Boolean(s.external?.email);
+          const signupsNote = emailOn ? 'تسجيل الدخول بالبريد متاح' : 'تسجيل الدخول بالبريد غير مفعّل';
+          renderCheck(list, 'auth', 'الاتصال بخدمة المصادقة (Auth)', 'ok', `HTTP ${res.status} — ${signupsNote}`);
+        } else {
+          renderCheck(list, 'auth', 'الاتصال بخدمة المصادقة (Auth)', 'fail', `HTTP ${res.status} — تحقّق من المفتاح في js/config.js`);
+        }
+      } catch (e) {
+        renderCheck(list, 'auth', 'الاتصال بخدمة المصادقة (Auth)', 'fail', `تعذّر الاتصال: ${e.message}`);
+      }
+
+      // 3. العروض العامة الأربعة
+      const views = [
+        ['products_public', 'المنتجات', 'id'],
+        ['categories_public', 'التصنيفات', 'id'],
+        ['payment_methods_public', 'طرق الدفع', 'id'],
+        ['settings_public', 'إعدادات المتجر', 'store_name'],
+      ];
+      for (const [view, label, col] of views) {
+        const id = `view-${view}`;
+        renderCheck(list, id, `العرض العام ${view} (${label})`, 'run');
+        try {
+          const { status, ok, body } = await restGet(`/${view}?select=${col}&limit=5`);
+          if (ok) {
+            renderCheck(list, id, `العرض العام ${view} (${label})`, 'ok', `HTTP ${status} — ${Array.isArray(body) ? body.length : 0} صف/صفوف مقروءة`);
+          } else {
+            renderCheck(list, id, `العرض العام ${view} (${label})`, 'fail', `HTTP ${status} — ${detailOf(body)} (شغّل ملفات الترحيل 0001–0005)`);
+          }
+        } catch (e) {
+          renderCheck(list, id, `العرض العام ${view} (${label})`, 'fail', `تعذّر الاتصال: ${e.message}`);
+        }
+      }
+
+      // 4. حماية الجداول من anon
+      renderCheck(list, 'anon-orders', 'حماية الجداول: anon لا يقرأ orders', 'run');
+      try {
+        const { status, ok, body } = await restGet('/orders?select=id&limit=1');
+        if (ok) {
+          renderCheck(list, 'anon-orders', 'حماية الجداول: anon لا يقرأ orders', 'fail', 'خطر أمني: anon استطاع قراءة جدول orders! راجع 0004_policies.sql.');
+        } else if (status === 404) {
+          renderCheck(list, 'anon-orders', 'حماية الجداول: anon لا يقرأ orders', 'fail', `HTTP 404 — ${detailOf(body)} (الجداول غير منشأة بعد)`);
+        } else {
+          renderCheck(list, 'anon-orders', 'حماية الجداول: anon لا يقرأ orders', 'ok', `مرفوض كما هو متوقع — HTTP ${status} — ${detailOf(body)}`);
+        }
+      } catch (e) {
+        renderCheck(list, 'anon-orders', 'حماية الجداول: anon لا يقرأ orders', 'fail', `تعذّر الاتصال: ${e.message}`);
+      }
+
+      // 5. الدوال غير متاحة لـ anon
+      renderCheck(list, 'anon-rpc', 'حماية الدوال: anon لا ينفذ whoami', 'run');
+      try {
+        const res = await fetch(`${REST_URL}/rpc/whoami`, {
+          method: 'POST',
+          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        let body = null;
+        try { body = await res.json(); } catch { /* ignore */ }
+        if (res.ok) {
+          renderCheck(list, 'anon-rpc', 'حماية الدوال: anon لا ينفذ whoami', 'warn', 'whoami استجاب لـ anon (متوقع أن تُرفض صلاحية التنفيذ). راجع 0004_policies.sql.');
+        } else if (res.status === 404) {
+          renderCheck(list, 'anon-rpc', 'حماية الدوال: anon لا ينفذ whoami', 'fail', `HTTP 404 — ${detailOf(body)} (الدوال غير منشأة — نفّذ 0003 و0004)`);
+        } else {
+          renderCheck(list, 'anon-rpc', 'حماية الدوال: anon لا ينفذ whoami', 'ok', `مرفوض كما هو متوقع — HTTP ${res.status} — ${detailOf(body)}`);
+        }
+      } catch (e) {
+        renderCheck(list, 'anon-rpc', 'حماية الدوال: anon لا ينفذ whoami', 'fail', `تعذّر الاتصال: ${e.message}`);
+      }
+    }
+
+    // ---------- (2) جلسة المدير ----------
+    function setLoginMsg(text, type = '') {
+      const el = $('login-msg');
+      el.textContent = text;
+      el.className = `msg ${type}`;
+    }
+
+    async function runAdminChecks() {
+      const list = $('admin-checks');
+      list.innerHTML = '';
+      if (!isConfigured()) return;
+
+      // whoami
+      renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'run');
+      const { data: who, error: whoErr } = await supabase.rpc('whoami');
+      if (whoErr) {
+        renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'fail', errorMessage(whoErr));
+        return;
+      }
+      $('s-name').textContent = who.full_name || '—';
+      $('s-admin').textContent = who.is_admin ? 'مدير (is_admin = true)' : 'ليس مديراً (is_admin = false)';
+      if (!who.is_admin) {
+        renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'warn', 'الحساب صالح لكنه غير موجود في public.admin_users — أضفه من SQL Editor ثم أعد المحاولة.');
+        return;
+      }
+      renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'ok', `مدير معتمد: ${who.full_name || 'بدون اسم'}`);
+
+      // قراءة جدول الإعدادات عبر RLS
+      renderCheck(list, 'admin-settings', 'قراءة جدول settings عبر RLS', 'run');
+      {
+        const { data, error } = await supabase.from('settings').select('id, store_name, reservation_hold_hours').eq('id', 1).maybeSingle();
+        if (error) renderCheck(list, 'admin-settings', 'قراءة جدول settings عبر RLS', 'fail', errorMessage(error));
+        else if (!data) renderCheck(list, 'admin-settings', 'قراءة جدول settings عبر RLS', 'fail', 'لا يوجد صف إعدادات (نفّذ 0005_seed.sql)');
+        else renderCheck(list, 'admin-settings', 'قراءة جدول settings عبر RLS', 'ok', `اسم المتجر: ${data.store_name} — مدة الحجز: ${data.reservation_hold_hours} ساعة`);
+      }
+
+      // قراءة الطلبات (RLS للمدير)
+      renderCheck(list, 'admin-orders', 'قراءة جدول orders عبر RLS', 'run');
+      {
+        const { count, error } = await supabase.from('orders').select('id', { count: 'exact', head: true });
+        if (error) renderCheck(list, 'admin-orders', 'قراءة جدول orders عبر RLS', 'fail', errorMessage(error));
+        else renderCheck(list, 'admin-orders', 'قراءة جدول orders عبر RLS', 'ok', `${count} طلب/طلبات في القاعدة`);
+      }
+
+      // قراءة المنتجات (RLS للمدير)
+      renderCheck(list, 'admin-products', 'قراءة جدول products عبر RLS', 'run');
+      {
+        const { count, error } = await supabase.from('products').select('id', { count: 'exact', head: true });
+        if (error) renderCheck(list, 'admin-products', 'قراءة جدول products عبر RLS', 'fail', errorMessage(error));
+        else renderCheck(list, 'admin-products', 'قراءة جدول products عبر RLS', 'ok', `${count} منتج/منتجات في القاعدة`);
+      }
+
+      // منع الكتابة المباشرة على الطلبات من الواجهة (يجب أن تفشل)
+      renderCheck(list, 'admin-orders-write', 'منع الكتابة المباشرة على orders (حتى للمدير)', 'run');
+      {
+        const { error } = await supabase.from('orders').update({ notes: 'x' }).eq('id', '00000000-0000-0000-0000-000000000000');
+        if (error && /permission denied/i.test(error.message || '')) {
+          renderCheck(list, 'admin-orders-write', 'منع الكتابة المباشرة على orders (حتى للمدير)', 'ok', 'مرفوض كما هو متوقع — الكتابة عبر الدوال فقط');
+        } else if (error) {
+          renderCheck(list, 'admin-orders-write', 'منع الكتابة المباشرة على orders (حتى للمدير)', 'warn', `استجابة غير متوقعة: ${errorMessage(error)}`);
+        } else {
+          renderCheck(list, 'admin-orders-write', 'منع الكتابة المباشرة على orders (حتى للمدير)', 'fail', 'خطر: الكتابة المباشرة على orders مسموحة! راجع 0004_policies.sql.');
+        }
+      }
+    }
+
+    async function showSession(session) {
+      const loggedIn = Boolean(session?.user);
+      $('logout-btn').hidden = !loggedIn;
+      $('session-box').hidden = !loggedIn;
+      if (!loggedIn) {
+        $('admin-checks').innerHTML = '';
+        return;
+      }
+      $('s-email').textContent = session.user.email || '—';
+      $('s-uid').textContent = session.user.id;
+      $('s-name').textContent = '…';
+      $('s-admin').textContent = '…';
+      await runAdminChecks();
+    }
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabase) { setLoginMsg('الإعدادات غير مكتملة؛ راجع js/config.js.', 'err'); return; }
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      if (!email || !password) { setLoginMsg('أدخل البريد الإلكتروني وكلمة المرور.', 'err'); return; }
+      const btn = $('login-btn');
+      btn.disabled = true;
+      setLoginMsg('جارٍ تسجيل الدخول…');
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          setLoginMsg(`فشل تسجيل الدخول: ${errorMessage(error)}`, 'err');
+          return;
+        }
+        $('password').value = '';
+        setLoginMsg('تم تسجيل الدخول بنجاح.', 'ok');
+        await showSession(data.session);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('logout-btn').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      setLoginMsg('تم تسجيل الخروج.', 'ok');
+      await showSession(null);
+    });
+
+    // ---------- التشغيل ----------
+    (async function init() {
+      await runConnectionChecks();
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session) await showSession(data.session);
+        supabase.auth.onAuthStateChange((event) => {
+          if (event === 'SIGNED_OUT') showSession(null);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
