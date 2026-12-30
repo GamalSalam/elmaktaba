@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="شعار المكتبة">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f8b8d"/>
+      <stop offset="1" stop-color="#14324b"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#g)"/>
+  <!-- كتاب مفتوح -->
+  <path d="M24 38c12-4 24-4 36 2 12-6 24-6 36-2v44c-12-4-24-4-36 2-12-6-24-6-36-2V38z" fill="#ffffff" opacity=".96"/>
+  <path d="M60 40v44" stroke="#0f8b8d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M33 50c7-2 14-2 20 1M33 60c7-2 14-2 20 1M33 70c7-2 14-2 20 1M67 51c6-3 13-3 20-1M67 61c6-3 13-3 20-1M67 71c6-3 13-3 20-1" stroke="#14324b" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+  <!-- قلم -->
+  <path d="M83 26l12 12-27 27-15 3 3-15 27-27z" fill="#f4b860"/>
+  <path d="M83 26l12 12-4 4-12-12 4-4z" fill="#e09a2e"/>
+</svg>

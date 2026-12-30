@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="متجر المكتبة الإلكتروني للأدوات المكتبية والمدرسية — تصفح المنتجات وأرسل طلبك بسهولة.">
+  <meta name="theme-color" content="#14324b">
+  <title>المكتبة | الأدوات المكتبية والمدرسية</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#products">تخطَّ إلى المنتجات</a>
+
+  <!-- ===================== الهيدر ===================== -->
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="brand" href="#top" aria-label="الصفحة الرئيسية للمتجر">
+        <img id="header-logo" class="brand-logo" src="assets/logo.svg" alt="شعار المكتبة" width="48" height="48">
+        <span class="brand-text">
+          <strong id="brand-name">المكتبة</strong>
+          <small>أدوات مكتبية ومدرسية</small>
+        </span>
+      </a>
+
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 4.1 11.6l4.4 4.4 1.4-1.4-4.4-4.4A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg>
+        <label class="sr-only" for="store-search">ابحث عن منتج بالاسم أو الكود</label>
+        <input id="store-search" type="search" placeholder="ابحث بالاسم أو كود المنتج (SKU)…" autocomplete="off" enterkeyhint="search">
+        <button id="search-clear" class="search-clear" type="button" aria-label="مسح البحث" hidden>×</button>
+      </div>
+
+      <div class="header-actions">
+        <a id="header-wa" class="btn btn-wa-outline header-wa" target="_blank" rel="noopener noreferrer" aria-label="مراسلة المكتب عبر واتساب" aria-disabled="true" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.4-.2-2.7.7.7-2.6-.2-.4A8 8 0 0 1 12 4zm-3.2 4.1c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.4-.5-.6-.5h-.7z"/></svg>
+          <span class="header-wa-text">واتساب المكتب</span>
+        </a>
+        <button id="cart-open" class="cart-btn" type="button" aria-label="فتح سلة المشتريات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h14l-2 9H8L7 4zm0 0L6 2H3m5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="cart-btn-label">السلة</span>
+          <span id="cart-badge" class="cart-badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================== الترحيب ===================== -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="hero-kicker">مكتبتك على الإنترنت</span>
+          <h1 id="hero-title">كل أدوات المكتب والمدرسة في مكان واحد</h1>
+          <p id="hero-subtitle">تصفح المنتجات، أضف ما تحتاجه إلى السلة، وأرسل طلبك في خطوات بسيطة. نراجع التوافر ونتواصل معك عبر واتساب لتأكيد الطلب وتعليمات الدفع.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#products">تسوق الآن</a>
+            <a class="btn btn-ghost btn-lg" href="#featured-section" id="hero-featured-link">المنتجات المميزة</a>
+          </div>
+          <p id="hero-address" class="hero-address" hidden></p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-card hero-card-1">
+            <img src="assets/logo.svg" alt="" width="84" height="84">
+            <div>
+              <strong id="hero-card-store">المكتبة</strong>
+              <span>أدوات مكتبية ومدرسية</span>
+            </div>
+          </div>
+          <div class="hero-card hero-card-2">
+            <span class="hero-pill">أسعار محدثة</span>
+            <span class="hero-pill">تأكيد التوافر</span>
+            <span class="hero-pill">تواصل واتساب</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== المنتجات المميزة ===================== -->
+    <section id="featured-section" class="section featured-section" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>منتجات مميزة</h2>
+            <p class="section-sub">اختيارات المكتب الأكثر طلباً</p>
+          </div>
+        </div>
+        <div id="featured-grid" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== كل المنتجات ===================== -->
+    <section id="products" class="section products-section" aria-labelledby="products-title">
+      <div class="container">
+        <div class="section-head products-head">
+          <div>
+            <h2 id="products-title">كل المنتجات</h2>
+            <p id="products-count" class="section-sub" aria-live="polite"></p>
+          </div>
+          <div class="sort-box">
+            <label for="sort-select">ترتيب حسب</label>
+            <select id="sort-select">
+              <option value="default">الافتراضي</option>
+              <option value="price_asc">السعر: من الأقل للأعلى</option>
+              <option value="price_desc">السعر: من الأعلى للأقل</option>
+              <option value="name_asc">الاسم (أ – ي)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="category-chips" class="chips" role="group" aria-label="تصفية حسب التصنيف"></div>
+
+        <!-- حالة التحميل -->
+        <div id="products-loading" class="state-box" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>جارٍ تحميل المنتجات…</p>
+        </div>
+
+        <!-- حالة الخطأ -->
+        <div id="products-error" class="state-box state-error" role="alert" hidden>
+          <p id="products-error-msg">تعذّر تحميل المنتجات.</p>
+          <button id="products-retry" class="btn btn-primary" type="button">إعادة المحاولة</button>
+        </div>
+
+        <!-- حالة الفراغ -->
+        <div id="products-empty" class="state-box" hidden>
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#e6f2f2"/><path d="M38 44h44v38H38z" fill="#fff" stroke="#0f8b8d" stroke-width="3"/><path d="M38 44l22 14 22-14" fill="none" stroke="#0f8b8d" stroke-width="3"/><path d="M48 30h24" stroke="#14324b" stroke-width="4" stroke-linecap="round"/></svg>
+          </div>
+          <h3 id="products-empty-title">لا توجد منتجات معروضة حالياً</h3>
+          <p id="products-empty-text">ستظهر المنتجات هنا بمجرد إضافتها من لوحة الإدارة.</p>
+          <button id="products-empty-reset" class="btn btn-primary" type="button" hidden>إزالة البحث والتصفية</button>
+        </div>
+
+        <div id="products-grid" class="product-grid" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== الفوتر ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" alt="" width="52" height="52">
+        <div>
+          <strong id="footer-store-name">المكتبة</strong>
+          <p>أدوات مكتبية ومدرسية — تصفح واطلب بسهولة.</p>
+        </div>
+      </div>
+      <div class="footer-info">
+        <h3>تواصل معنا</h3>
+        <p id="footer-address" hidden></p>
+        <a id="footer-wa" class="btn btn-wa" target="_blank" rel="noopener noreferrer" aria-disabled="true" role="button" tabindex="0">مراسلة المكتب عبر واتساب</a>
+        <p id="footer-wa-empty" class="muted" hidden>رقم واتساب المكتب غير مضبوط بعد؛ يمكن إضافته من إعدادات الإدارة.</p>
+      </div>
+      <div class="footer-info">
+        <h3>ملاحظات مهمة</h3>
+        <ul class="footer-notes">
+          <li>الطلب عبر الموقع لا يؤكد البيع ولا يحجز المخزون؛ تتم المراجعة والتأكيد عبر واتساب.</li>
+          <li>الأسعار المعروضة قابلة للتأكيد عند مراجعة الطلب.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© <span id="footer-year"></span> <span id="footer-store-name-2">المكتبة</span> — جميع الحقوق محفوظة.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== سلة المشتريات (Drawer) ===================== -->
+  <div id="cart-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true" aria-labelledby="cart-title">
+    <header class="cart-head">
+      <h2 id="cart-title">سلة المشتريات</h2>
+      <button id="cart-close" class="icon-btn" type="button" aria-label="إغلاق السلة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="cart-body">
+      <div id="cart-empty" class="cart-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h14l-2 9H8L7 4zm0 0L6 2H3m5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>سلتك فارغة</h3>
+        <p>أضف بعض المنتجات من المتجر ثم عد إلى هنا لإتمام الطلب.</p>
+        <button id="cart-empty-continue" class="btn btn-primary" type="button">تصفح المنتجات</button>
+      </div>
+      <ul id="cart-items" class="cart-items" hidden></ul>
+    </div>
+    <footer id="cart-footer" class="cart-footer" hidden>
+      <div class="cart-sum-line">
+        <span>الإجمالي</span>
+        <strong id="cart-total">0.00 ج.م.</strong>
+      </div>
+      <p id="cart-warning" class="cart-warning" role="alert" hidden></p>
+      <button id="cart-checkout-btn" class="btn btn-primary btn-block" type="button">متابعة الطلب</button>
+      <button id="cart-clear-btn" class="btn btn-ghost btn-block" type="button">تفريغ السلة</button>
+    </footer>
+  </aside>
+
+  <!-- ===================== نافذة تفاصيل المنتج ===================== -->
+  <div id="product-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-product></div>
+    <div class="modal-card product-modal-card" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+      <button id="product-modal-close" class="modal-close icon-btn" type="button" aria-label="إغلاق تفاصيل المنتج">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <div id="product-modal-body" class="product-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===================== نافذة إتمام الطلب ===================== -->
+  <div id="checkout-modal" class="modal" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-lg checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <div class="modal-head">
+        <h2 id="checkout-title">إتمام الطلب</h2>
+        <button id="checkout-close" class="icon-btn" type="button" aria-label="إغلاق نافذة الطلب">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- نموذج الطلب -->
+        <div id="checkout-view-form">
+          <div id="checkout-alert" class="inline-alert" role="alert" hidden></div>
+          <form id="checkout-form" novalidate>
+            <div class="checkout-grid">
+              <div class="checkout-fields">
+                <div class="field">
+                  <label for="co-name">اسم العميل <span class="req">*</span></label>
+                  <input id="co-name" name="name" type="text" maxlength="150" autocomplete="name" placeholder="الاسم الكامل" required>
+                </div>
+                <div class="field">
+                  <label for="co-whatsapp">رقم واتساب <span class="req">*</span></label>
+                  <input id="co-whatsapp" name="whatsapp" type="tel" dir="ltr" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+                  <small class="field-hint">نستخدمه للتواصل معك وتأكيد الطلب (مثال: 01012345678).</small>
+                </div>
+                <div class="field">
+                  <label for="co-payment">طريقة الدفع <span class="req">*</span></label>
+                  <select id="co-payment" name="payment_method_id" required></select>
+                  <div id="payment-instructions" class="instructions"></div>
+                </div>
+                <div class="field">
+                  <label for="co-notes">ملاحظات (اختياري)</label>
+                  <textarea id="co-notes" name="notes" rows="2" maxlength="1000" placeholder="أي تفاصيل إضافية عن الطلب"></textarea>
+                </div>
+              </div>
+
+              <aside class="checkout-summary" aria-label="ملخص الطلب">
+                <h3>ملخص الطلب</h3>
+                <ul id="checkout-items" class="summary-lines"></ul>
+                <div class="summary-total">
+                  <span>الإجمالي</span>
+                  <strong id="checkout-total">0.00 ج.م.</strong>
+                </div>
+                <p class="checkout-note">الأسعار معتمدة من قاعدة البيانات. إرسال الطلب لا يحجز المخزون ولا يؤكد البيع؛ نراجع التوافر ونتواصل معك عبر واتساب.</p>
+              </aside>
+            </div>
+            <div class="checkout-actions">
+              <button id="co-back-to-cart" class="btn btn-ghost" type="button">رجوع إلى السلة</button>
+              <button id="co-submit" class="btn btn-primary btn-lg" type="submit">تأكيد الطلب</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- شاشة النجاح -->
+        <div id="checkout-view-success" hidden>
+          <div class="success-box">
+            <div class="success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>تم استلام طلبك بنجاح</h3>
+            <p class="success-sub">طلبك الآن قيد المراجعة. لم يتم تأكيد البيع أو خصم المخزون بعد؛ سنراجع التوافر ونتواصل معك عبر واتساب.</p>
+            <dl class="success-details">
+              <div><dt>رقم الطلب</dt><dd id="success-order-number" dir="ltr">—</dd></div>
+              <div><dt>الإجمالي</dt><dd id="success-total">—</dd></div>
+              <div><dt>طريقة الدفع</dt><dd id="success-method">—</dd></div>
+              <div><dt>وقت الطلب</dt><dd id="success-date">—</dd></div>
+            </dl>
+            <p id="success-note" class="success-note" hidden></p>
+            <div class="success-actions">
+              <a id="success-wa" class="btn btn-wa btn-lg" target="_blank" rel="noopener noreferrer" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.4-.2-2.7.7.7-2.6-.2-.4A8 8 0 0 1 12 4zm-3.2 4.1c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.4-.5-.6-.5h-.7z"/></svg>
+                إرسال تفاصيل الطلب عبر واتساب
+              </a>
+              <button id="success-continue" class="btn btn-primary btn-lg" type="button">متابعة التصفح</button>
+            </div>
+            <p class="wa-hint">سيُفتح واتساب برسالة جاهزة تحتوي رقم الطلب؛ اضغط إرسال داخل واتساب. لا تُرسل الرسالة تلقائياً.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">هذا المتجر يحتاج إلى تفعيل JavaScript في المتصفح لعرض المنتجات وإتمام الطلب.</div>
+  </noscript>
+
+  <script type="module" src="js/store.js"></script>
+</body>
+</html>
