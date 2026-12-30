@@ -42,6 +42,7 @@ Stationery-Store/
 │   │   └── 0005_seed.sql
 │   ├── tests/phase1_tests.sql       # اختبارات دخان (تنتهي بـ ROLLBACK)
 │   ├── optional_cron.sql
+│   ├── reset_phase1.sql             # إعادة ضبط كائنات المرحلة 1 (لمشروع جديد فقط)
 │   └── README.md
 ├── docs/
 │   ├── 01-التصميم-المبدئي.md
