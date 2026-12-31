@@ -41,6 +41,7 @@ export function buildOrderMessage({
   storeName,
   orderNumber,
   customerName,
+  customerWhatsapp,
   items = [],
   totalText,
   paymentMethodName,
@@ -51,6 +52,7 @@ export function buildOrderMessage({
   lines.push('أرسلت طلباً جديداً من الموقع:');
   lines.push(`رقم الطلب: ${orderNumber || '—'}`);
   if (customerName) lines.push(`الاسم: ${customerName}`);
+  if (customerWhatsapp) lines.push(`رقم واتساب العميل: ${customerWhatsapp}`);
   if (items.length) {
     lines.push('المنتجات:');
     for (const it of items) {
@@ -61,6 +63,20 @@ export function buildOrderMessage({
   if (paymentMethodName) lines.push(`طريقة الدفع: ${paymentMethodName}`);
   lines.push('أرجو تأكيد توافر المنتجات وإرسال تعليمات الدفع.');
   return lines.join('\n');
+}
+
+/**
+ * رسالة تواصل من المكتب مع العميل بخصوص طلبه (تُفتح عبر wa.me عند ضغط المدير
+ * من صفحة تفاصيل الطلب — لا تُرسل تلقائياً).
+ */
+export function buildCustomerOrderMessage({
+  storeName,
+  orderNumber,
+  customerName,
+}) {
+  const name = storeName || 'المكتبة';
+  const greeting = customerName ? `مرحباً ${customerName}،` : 'مرحباً،';
+  return `${greeting}\nمعك ${name} بخصوص طلبك رقم ${orderNumber || '—'}.\nنود تأكيد تفاصيل الطلب معك.`;
 }
 
 /** رابط جاهز لمراسلة المكتب (أو null إذا لم يُضبط رقم المكتب بعد) */

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14324b">
+  <title>لوحة التحكم | المكتبة</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#admin-main">تخطَّ إلى المحتوى</a>
+
+  <!-- شاشة التحقق الأولية -->
+  <div id="admin-loading" class="admin-boot" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>جارٍ التحقق من صلاحية الدخول…</p>
+  </div>
+
+  <!-- شاشة خطأ الإعداد/الاتصال -->
+  <div id="admin-boot-error" class="admin-boot" role="alert" hidden>
+    <div class="state-box state-error admin-boot-box">
+      <h3>تعذّر فتح لوحة التحكم</h3>
+      <p id="admin-boot-error-msg">حدث خطأ غير متوقع.</p>
+      <button id="admin-boot-retry" class="btn btn-primary" type="button">إعادة المحاولة</button>
+    </div>
+  </div>
+
+  <!-- هيكل اللوحة -->
+  <div id="admin-app" class="admin-shell" hidden>
+    <aside class="admin-side">
+      <div class="admin-brand">
+        <img src="assets/logo.svg" alt="" width="44" height="44">
+        <div>
+          <strong id="admin-store-name">المكتبة</strong>
+          <small>لوحة التحكم</small>
+        </div>
+      </div>
+
+      <nav class="admin-nav" aria-label="أقسام لوحة التحكم">
+        <button class="admin-nav-item active" type="button" data-tab="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h7V4H4v9zm0 7h7v-5H4v5zm9 0h7v-9h-7v9zm0-16v5h7V4h-7z" fill="currentColor"/></svg>
+          <span>لوحة القيادة</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="orders">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l1 3H5l1-3zm-1 5h14v13H5V8zm3 3v7h2v-7H8zm4 0v7h2v-7h-2zm4 0v7h2v-7h-2z" fill="currentColor"/></svg>
+          <span>الطلبات</span>
+          <span id="nav-orders-badge" class="nav-badge" hidden>0</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="products">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5zm0 2.3L5.6 7.8 12 11.3l6.4-3.5L12 4.3zM5 9.6v5.9l6 3.3v-5.9L5 9.6zm8 9.2l6-3.3V9.6l-6 3.3v5.9z" fill="currentColor"/></svg>
+          <span>المنتجات</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="inventory">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4V4zm0 6h16v10H4V10zm3 2v2h4v-2H7zm6 0v2h4v-2h-4zm-6 4v2h4v-2H7zm6 0v2h4v-2h-4z" fill="currentColor"/></svg>
+          <span>المخزون</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="categories">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4V5zm0 6h16v2H4v-2zm0 6h10v2H4v-2z" fill="currentColor"/></svg>
+          <span>التصنيفات</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.8 7.8 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.3-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" fill="currentColor"/></svg>
+          <span>الإعدادات</span>
+        </button>
+      </nav>
+
+      <div class="admin-side-foot">
+        <a class="btn btn-ghost btn-sm btn-block" href="index.html" target="_blank" rel="noopener">عرض المتجر</a>
+        <button id="admin-logout" class="btn btn-ghost btn-sm btn-block" type="button">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <div class="admin-main-wrap">
+      <header class="admin-top">
+        <div class="admin-top-title">
+          <h1 id="admin-page-title">لوحة القيادة</h1>
+          <p id="admin-page-sub" class="admin-page-sub"></p>
+        </div>
+        <div class="admin-top-actions">
+          <button id="admin-refresh" class="btn btn-ghost btn-sm" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.76-4.24L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
+            تحديث
+          </button>
+          <span class="admin-user">
+            <span class="admin-user-avatar" aria-hidden="true">م</span>
+            <span id="admin-user-name">المدير</span>
+          </span>
+        </div>
+      </header>
+
+      <main id="admin-main" class="admin-main" tabindex="-1">
+        <section id="pane-dashboard" class="tab-pane" data-pane="dashboard" aria-label="لوحة القيادة"></section>
+        <section id="pane-orders" class="tab-pane" data-pane="orders" aria-label="الطلبات" hidden></section>
+        <section id="pane-products" class="tab-pane" data-pane="products" aria-label="المنتجات" hidden></section>
+        <section id="pane-inventory" class="tab-pane" data-pane="inventory" aria-label="المخزون" hidden></section>
+        <section id="pane-categories" class="tab-pane" data-pane="categories" aria-label="التصنيفات" hidden></section>
+        <section id="pane-settings" class="tab-pane" data-pane="settings" aria-label="الإعدادات" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل الطلب -->
+  <div id="order-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-order-modal></div>
+    <div class="modal-card modal-lg admin-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+      <div class="modal-head">
+        <h2 id="order-modal-title">تفاصيل الطلب</h2>
+        <button id="order-modal-close" class="icon-btn" type="button" aria-label="إغلاق تفاصيل الطلب">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="order-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة/تعديل منتج -->
+  <div id="product-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-product-modal></div>
+    <div class="modal-card modal-lg admin-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+      <div class="modal-head">
+        <h2 id="product-modal-title">إضافة منتج</h2>
+        <button id="product-modal-close" class="icon-btn" type="button" aria-label="إغلاق نافذة المنتج">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="product-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تسوية المخزون -->
+  <div id="stock-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-stock-modal></div>
+    <div class="modal-card admin-modal admin-modal-sm" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+      <div class="modal-head">
+        <h2 id="stock-modal-title">تسوية المخزون</h2>
+        <button id="stock-modal-close" class="icon-btn" type="button" aria-label="إغلاق نافذة المخزون">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="stock-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">لوحة التحكم تحتاج إلى تفعيل JavaScript في المتصفح.</div>
+  </noscript>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

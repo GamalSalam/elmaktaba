@@ -200,6 +200,7 @@ function showSuccessView(result) {
     storeName: lastSettingsForSuccess?.store_name,
     orderNumber: result.order_number,
     customerName: el.name.value.trim(),
+    customerWhatsapp: normalizeWhatsApp(el.whatsapp.value) || el.whatsapp.value.trim(),
     items: lastItemsForSuccess,
     totalText: formatMoney(result.total_amount, currency),
     paymentMethodName: result.payment_method_name,
