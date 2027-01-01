@@ -311,15 +311,13 @@ async function loadOrderDetail(orderId) {
       modalBody().innerHTML = stateBox({ title: 'الطلب غير موجود', text: 'ربما تم حذفه أو أن الرابط غير صحيح.', error: true });
       return;
     }
-    const [itemsRes, custRes, methodsRes] = await Promise.all([
+    const [itemsRes, custRes] = await Promise.all([
       supabase.from('order_items').select('*').eq('order_id', orderId).order('product_name_snapshot', { ascending: true }),
       supabase.from('customers').select('id,name,whatsapp_number,address').eq('id', order.customer_id).maybeSingle(),
-      supabase.from('payment_methods').select('id,name,logo_path,instructions').eq('is_active', true).order('sort_order'),
     ]);
     if (token !== state.detailToken) return;
     if (itemsRes.error) throw itemsRes.error;
     if (custRes.error) throw custRes.error;
-    if (methodsRes.error) throw methodsRes.error;
     const items = itemsRes.data || [];
     const productIds = [...new Set(items.map((i) => i.product_id))];
     let products = [];
@@ -345,7 +343,6 @@ async function loadOrderDetail(orderId) {
       items,
       customer: custRes.data || null,
       productsById,
-      methods: methodsRes.data || [],
       draft,
       busy: false,
     };
@@ -402,15 +399,8 @@ function detailHtml(d) {
     ? Number(order.approved_amount)
     : computedApproved;
 
-  const showPaymentCard = (status === 'payment_submitted')
-    || (status === 'awaiting_payment' && !hasReserved && !expired);
-  const showSaleConfirm = status === 'payment_confirmed' && !hasReserved && !expired;
   let actionsHtml = '';
-  if (showPaymentCard) {
-    actionsHtml = paymentCardHtml(d);
-  } else if (showSaleConfirm) {
-    actionsHtml = saleConfirmHtml(d);
-  } else if (canEdit) {
+  if (canEdit) {
     const holdDefault = Number(ctxRef.getSettings()?.reservation_hold_hours ?? 24);
     actionsHtml = `
       <div class="order-actions-card">
@@ -674,133 +664,6 @@ function recalcDraft() {
   if (countEl) countEl.textContent = `${approvedLines} من ${d.items.length} بند معتمد`;
 }
 
-/* ============================ بطاقة تأكيد الدفع وإثبات البيع (المرحلة 4) ============================ */
-
-function paymentCardHtml(d) {
-  const { order, methods = [] } = d;
-  const currency = ctxRef.getCurrency();
-  const status = order.order_status;
-  const expired = order.reservation_expires_at
-    ? new Date(order.reservation_expires_at).getTime() < Date.now()
-    : false;
-  const pmName = order.payment_method_name || '';
-  const methodOpts = methods
-    .map((m) => `<option value="${esc(String(m.id))}" ${m.name === pmName ? 'selected' : ''}>${esc(m.name)}</option>`)
-    .join('');
-  const selectedMethod = methods.find((m) => m.name === pmName) || null;
-  const selectedInstructions = selectedMethod?.instructions || '';
-  const placeholder = selectedInstructions
-    ? esc(selectedInstructions)
-    : 'يُستحسَن تضمين رقم التحويل أو لقطة الشاشة في الملاحظات لتسهيل المتابعة.';
-  const notesInit = status === 'payment_submitted' ? esc(pmName) + ' — تم إ receipt من العميل' : '';
-  const confirmDisabled = expired ? 'disabled' : '';
-  const confirmTitle = expired ? 'انتهت صلاحية الحجز — لا يمكن تأكيد الدفع' : 'تأكيد استلام الدفع';
-
-  return `
-    <div class="payment-card">
-      <div class="payment-card-head">
-        <h3>${status === 'payment_submitted' ? 'إثبات الدفع • تأكيد استلام المبلغ' : 'تأكيد استلام الدفع'}</h3>
-        <p class="payment-card-sub">
-          ${status === 'payment_submitted'
-            ? 'العميل أرسل إثبات الدفع. بعد التأكيد ينتقل الطلب إلى "تم تأكيد الدفع" ثم يمكنك إثبات البيع.'
-            : 'أكد استلام الدفعة الكاملة للمبلغ المعتمد، ثم ينقل الطلب إلى "تم تأكيد الدفع'.'}
-        </p>
-      </div>
-
-      <div class="payment-status-line">
-        <div class="payment-badge-wrap">
-          <span class="badge-status st-wait">${esc(PAYMENT_STATUS[order.payment_status] || order.payment_status)}</span>
-          <span class="badge-status st-info">${esc(ORDER_STATUS[status]?.label || status)}</span>
-        </div>
-        ${expired ? '<span class="payment-expired-badge">انتهت صلاحية الحجز</span>' : ''}
-      </div>
-
-      <div class="payment-amounts">
-        <div class="payment-amount-item">
-          <span class="payment-amount-label">المبلغ المعتمد</span>
-          <strong class="payment-amount-value">${esc(formatMoney(order.approved_amount, currency))}</strong>
-        </div>
-        <div class="payment-amount-item">
-          <span class="payment-amount-label">رقم الإيصال المتوقع</span>
-          <span class="payment-amount-value payment-receipt-muted">يُ حدّد عند التأكيد</span>
-        </div>
-      </div>
-
-      <div class="payment-form">
-        <div class="field payment-method-field">
-          <label for="pm-confirm-method">طريقة الدفع <span class="field-req">*</span></label>
-          <select id="pm-confirm-method" class="payment-method-select" ${confirmDisabled}>
-            <option value="">— اختر طريقة الدفع —</option>
-            ${methodOpts}
-          </select>
-        </div>
-        <div class="field">
-          <label for="pm-confirm-notes">ملاحظات / إثبات الدفع</label>
-          <textarea id="pm-confirm-notes" class="payment-notes-input" rows="3" maxlength="1000"
-            placeholder="${placeholder}" ${confirmDisabled}>${notesInit}</textarea>
-          <small class="field-hint">يظهر في سجل التدقيق ولا يُظهر للعميل. اختياري لكن مفيد للمحاسبة.</small>
-        </div>
-        ${expired
-          ? `<div class="payment-expired-notice">انتهت صلاحية الحجز. لضمان استمرار الكميات المحجوزة، أعد اعتماد الطلب من لوحة المراجعة أولاً.</div>`
-          : ''}
-      </div>
-
-      <div class="payment-actions">
-        <button class="btn btn-primary btn-pm-confirm" type="button" data-order-action="confirm-payment" ${confirmDisabled}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.4-.2-2.7.7.7-2.6-.2-.4A8 8 0 0 1 12 4z"/></svg>
-          ${expired ? 'غير متاح (انتهت الصلاحية)' : 'تأكيد استلام الدفع'}
-        </button>
-        <button class="btn btn-ghost btn-sm" type="button" data-order-action="retry-detail">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.76-4.24L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
-          تحديث
-        </button>
-      </div>
-    </div>`;
-}
-
-function saleConfirmHtml(d) {
-  const { order } = d;
-  const currency = ctxRef.getCurrency();
-  return `
-    <div class="sale-confirm-card">
-      <div class="sale-confirm-head">
-        <h3>تم تأكيد الدفع • إثبات البيع</h3>
-        <p class="payment-card-sub">
-          الدفع مؤكد والمخزون لا يزال محجوزاً. اضغط "تأكيد البيع" لخصم المخزون من المخزون وتحويله إلى "مباع" وتسجيل الإيصال.
-        </p>
-      </div>
-
-      <div class="sale-confirm-summary">
-        <div class="sale-confirm-row">
-          <span class="sale-confirm-label">رقم الطلب</span>
-          <span class="sale-confirm-value" dir="ltr">${esc(order.order_number)}</span>
-        </div>
-        <div class="sale-confirm-row">
-          <span class="sale-confirm-label">المبلغ المؤكد</span>
-          <strong class="sale-confirm-value sale-confirm-value-price">${esc(formatMoney(order.approved_amount, currency))}</strong>
-        </div>
-        <div class="sale-confirm-row">
-          <span class="sale-confirm-label">حالة المخزون</span>
-          <span class="sale-confirm-badge">محجوز (لم يُخصم بعد)</span>
-        </div>
-        <div class="sale-confirm-row">
-          <span class="sale-confirm-label">الإيصال المتوقع</span>
-          <span class="sale-confirm-value sale-confirm-value-muted">يُ 성격과 عند التأكيد (SALE-0000xx)</span>
-        </div>
-      </div>
-
-      <div class="sale-confirm-actions">
-        <button class="btn btn-success btn-sale-confirm" type="button" data-order-action="confirm-sale">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="22 4 12 14.01 9 11.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          تأكيد البيع وإصدار الإيصال
-        </button>
-        <button class="btn btn-ghost btn-sm" type="button" data-order-action="retry-detail">
-          تحديث
-        </button>
-      </div>
-    </div>`;
-}
-
 /* ============================ الإجراءات ============================ */
 
 async function runOrderAction(btn, busyText, fn, successMessage) {
@@ -939,78 +802,6 @@ async function handleCancel(btn) {
   }, (data) => `تم إلغاء الطلب وتحرير ${Number(data?.released_quantity || 0)} وحدة محجوزة`);
 }
 
-async function handleConfirmPayment(btn) {
-  const d = state.detail;
-  if (!d || d.busy) return;
-  const body = modalBody();
-  const methodSelect = body.querySelector('#pm-confirm-method');
-  const notesInput = body.querySelector('#pm-confirm-notes');
-  if (!methodSelect.value) {
-    showOrderAlert('يرجى اختيار طريقة الدفع أولاً.');
-    methodSelect.focus();
-    return;
-  }
-  if (!d.order.approved_amount || d.order.approved_amount <= 0) {
-    showOrderAlert('لا يمكن تأكيد الدفع: يجب اعتماد الطلب وأEnumeration الكميات أولاً.');
-    return;
-  }
-  const res = await confirmDialog({
-    title: 'تأكيد استلام الدفع',
-    message: `تؤكد استلام دفعة بقيمة ${formatMoney(d.order.approved_amount, ctxRef.getCurrency())} مقابل الطلب ${d.order.order_number}. ينتقل الطلب إلى حالة "تم تأكيد الدفع" ويظهر إيصال بدءاً من PAY-0000xx.`,
-    confirmText: 'تأكيد استلام الدفع',
-    danger: false,
-    withReason: true,
-    reasonLabel: 'ملاحظات (اختياري)',
-    reasonPlaceholder: 'مثال: تم استلام تحويل رقم XYZ / لقطة الشاشة مرفقة',
-    reasonHint: 'يظهر في سجل التدقيق (من حرفين إلى 1000 حرف).',
-    reasonRequired: false,
-  });
-  if (!res.ok) return;
-  const notes = res.reason?.trim() || '';
-  if (notes.length > 1000) {
-    showOrderAlert('الملاحظات طويلة جداً (الحد 1000 حرف).');
-    return;
-  }
-  await runOrderAction(btn, 'جارٍ تأكيد الدفع…', async () => {
-    const { data, error } = await supabase.rpc('confirm_payment', {
-      p_order_id: d.order.id,
-      p_amount: d.order.approved_amount,
-      p_payment_method_id: methodSelect.value,
-      p_payment_date: new Date(),
-      p_notes: notes || null,
-      p_idempotency_key: crypto.randomUUID(),
-    });
-    if (error) throw error;
-    return data;
-  }, (data) => {
-    const r = data?.receipt_number || '—';
-    return `تم تأكيد الدفع. إيصال: ${esc(r)}. الطلب في حالة "تم تأكيد الدفع" — يمكنك الآن تأكيد البيع.`;
-  });
-}
-
-async function handleConfirmSale(btn) {
-  const d = state.detail;
-  if (!d || d.busy) return;
-  const res = await confirmDialog({
-    title: 'تأكيد البيع وإصدار الإيصال',
-    message: `تؤكد بيع الطلب ${d.order.order_number} رسمياً: سيخصم النظام الكميات المحجوزة من المخزون (تنتقل إلى "مباع")، ويسجّل بيعاً برقم SALE-0000xx، وينقل الطلب إلى "تم تأكيد البيع". لا يمكن التراجع عن هذا الإجراء.`,
-    confirmText: 'تأكيد البيع',
-    danger: true,
-    withReason: false,
-  });
-  if (!res.ok) return;
-  await runOrderAction(btn, 'جارٍ تأكيد البيع…', async () => {
-    const { data, error } = await supabase.rpc('confirm_sale_cash', {
-      p_order_id: d.order.id,
-    });
-    if (error) throw error;
-    return data;
-  }, (data) => {
-    const sn = data?.sale_number || '—';
-    return `تم تأكيد البيع. رقم البيع: ${esc(sn)}. الكميات محصوبة ولا تعود للمخزون. الطلب في حالة "تم تأكيد البيع".`;
-  });
-}
-
 /* ============================ ربط الأحداث ============================ */
 
 function bindDetailEvents() {
@@ -1060,8 +851,6 @@ function bindDetailEvents() {
     if (action === 'approve') { handleApprove(actionBtn); return; }
     if (action === 'reject') { handleReject(actionBtn); return; }
     if (action === 'cancel') { handleCancel(actionBtn); return; }
-    if (action === 'confirm-payment') { handleConfirmPayment(actionBtn); return; }
-    if (action === 'confirm-sale') { handleConfirmSale(actionBtn); return; }
   });
 }
 
