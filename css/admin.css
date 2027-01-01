@@ -722,6 +722,271 @@
 .action-hint { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.8; }
 .action-hint-inline { font-size: .76rem; color: var(--muted); }
 
+/* ============================ بطاقة تأكيد الدفع (المرحلة 4) ============================ */
+
+.payment-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px 18px;
+  background: #fbfdfd;
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.payment-cardHead { display: flex; flex-direction: column; gap: 4px; }
+.payment-card-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.payment-card-sub {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.payment-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #f6f8f7;
+}
+
+.payment-badge-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.payment-expired-badge {
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--fail);
+  background: color-mix(in srgb, var(--fail) 12%, white);
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--fail) 25%, transparent);
+}
+
+.payment-amounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.payment-amount-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #f6f8f7;
+}
+
+.payment-amount-label {
+  font-size: .73rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+.payment-amount-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.payment-receipt-muted {
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.payment-form {
+  display: grid;
+  gap: 10px;
+}
+
+.payment-method-field { display: grid; gap: 4px; }
+
+.payment-method-select,
+.payment-notes-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: .9rem;
+  color: var(--ink);
+  font-family: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5a6a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 20px;
+  text-align: right;
+  direction: rtl;
+}
+
+.payment-method-select:focus,
+.payment-notes-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.payment-notes-input {
+  height: auto;
+  min-height: 72px;
+  resize: vertical;
+  text-align: right;
+}
+
+.payment-expired-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 8%, white);
+  color: var(--warn);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.payment-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.btn-pm-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  justify-content: center;
+}
+
+.btn-pm-confirm svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* ============================ بطاقة إثبات البيع (المرحلة 4) ============================ */
+
+.sale-confirm-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--ok) 4%, white);
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.sale-confirm-head { display: flex; flex-direction: column; gap: 4px; }
+.sale-confirm-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ok);
+}
+.sale-confirm-head .payment-card-sub { color: var(--muted); }
+
+.sale-confirm-summary {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #f6f8f7;
+}
+
+.sale-confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .88rem;
+}
+
+.sale-confirm-label {
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+
+.sale-confirm-value {
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+}
+
+.sale-confirm-value-price {
+  font-size: 1.1rem;
+  color: var(--ok);
+}
+
+.sale-confirm-value-muted {
+  font-size: .8rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.sale-confirm-badge {
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--wait);
+  background: color-mix(in srgb, var(--wait) 12%, white);
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--wait) 25%, transparent);
+  white-space: nowrap;
+}
+
+.sale-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.btn-sale-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 240px;
+  justify-content: center;
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.btn-sale-confirm svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* استجابة بطاقات الدفع والبيع على الشاشات الصغيرة */
+@media (max-width: 600px) {
+  .payment-amounts { grid-template-columns: 1fr; }
+  .payment-actions { flex-direction: column; align-items: stretch; }
+  .btn-pm-confirm { min-width: 0; }
+  .sale-confirm-actions { flex-direction: column; align-items: stretch; }
+  .btn-sale-confirm { min-width: 0; }
+}
+
 .stock-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
