@@ -53,8 +53,19 @@ export const supabase = isConfigured()
 export function errorMessage(error, fallback = 'حدث خطأ غير متوقع') {
   if (!error) return fallback;
   const msg = error.message || String(error);
+  const code = String(error.code || '');
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
     return 'تعذّر الاتصال بالخادم. تحقّق من اتصال الإنترنت ثم أعد المحاولة.';
+  }
+  // الدالة/الجدول غير موجود في كاش مخطط PostgREST: الترحيلات ناقصة أو لم يُعَد تحميل المخطط بعد.
+  if (/Could not find the (function|table)|schema cache/i.test(msg) || code === 'PGRST202' || code === 'PGRST205') {
+    return 'الدالة أو الجدول المطلوب غير موجود في قاعدة البيانات بعد. نفّذ ملفات الترحيل بالترتيب في Supabase SQL Editor (database/migrations/0001 ← 0005) ثم نفّذ: notify pgrst, \'reload schema\'; — التفاصيل: ' + msg;
+  }
+  if (/permission denied/i.test(msg) || code === '42501') {
+    return 'صلاحية غير كافية لتنفيذ هذه العملية. تأكد من تنفيذ ملف database/migrations/0004_policies.sql وأن الحساب مضاف في public.admin_users — التفاصيل: ' + msg;
+  }
+  if (/JWT expired|Invalid JWT|PGRST301/i.test(msg) || code === 'PGRST301') {
+    return 'انتهت الجلسة الحالية. سجّل الدخول من جديد.';
   }
   return msg || fallback;
 }
