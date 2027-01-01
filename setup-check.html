@@ -143,7 +143,7 @@
     <section class="card" aria-labelledby="h-admin">
       <h2 id="h-admin">3) فحوصات المدير (بعد تسجيل الدخول)</h2>
       <ul class="check-list" id="admin-checks"></ul>
-      <p class="hint">تظهر هذه الفحوصات فقط بعد دخول حساب موجود في جدول <code>public.admin_users</code>.</p>
+      <p class="hint">تظهر بعد تسجيل الدخول بأي حساب. فحص «وجود صف لهذا الحساب في <code>public.admin_users</code>» هو الحاسم: إن ظهر «فشل ✗» فحسابك غير مضاف كمدير — شغّل <code>database/fix_admin_login.sql</code> (خطوة 2) في Supabase SQL Editor ثم أعد الدخول. خطوات كاملة في <code>docs/03-فحص-وإصلاح-دخول-المدير.md</code>.</p>
     </section>
 
     <footer>
@@ -300,7 +300,7 @@
       el.className = `msg ${type}`;
     }
 
-    async function runAdminChecks() {
+    async function runAdminChecks(session) {
       const list = $('admin-checks');
       list.innerHTML = '';
       if (!isConfigured()) return;
@@ -309,13 +309,40 @@
       renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'run');
       const { data: who, error: whoErr } = await supabase.rpc('whoami');
       if (whoErr) {
-        renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'fail', errorMessage(whoErr));
+        renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'fail', errorMessage(whoErr) + ' — إن كانت الدالة غير موجودة نفّذ 0003_functions.sql و0004_policies.sql في SQL Editor ثم: notify pgrst, \'reload schema\';');
         return;
       }
       $('s-name').textContent = who.full_name || '—';
       $('s-admin').textContent = who.is_admin ? 'مدير (is_admin = true)' : 'ليس مديراً (is_admin = false)';
+
+      // هل يوجد صفٌّ لهذا الحساب في public.admin_users فعلاً؟
+      // (RLS يسمح لكل مستخدم مسجَّل بقراءة صفّه فقط، فيصلح هذا كفحص نهائي من المتصفح.)
+      const myUid = who.user_id || session?.user?.id;
+      const myEmail = session?.user?.email || '—';
+      renderCheck(list, 'admin-row', 'وجود صف لهذا الحساب في public.admin_users', 'run');
+      let ownRow = null;
+      {
+        const { data, error } = await supabase
+          .from('admin_users')
+          .select('user_id, full_name')
+          .eq('user_id', myUid)
+          .maybeSingle();
+        if (error) {
+          renderCheck(list, 'admin-row', 'وجود صف لهذا الحساب في public.admin_users', 'fail', errorMessage(error));
+        } else if (!data) {
+          ownRow = null;
+          renderCheck(list, 'admin-row', 'وجود صف لهذا الحساب في public.admin_users', 'fail',
+            `لا يوجد صف لهذا الحساب (${myEmail} — UID: ${myUid}). هذا هو سبب منع الدخول إلى اللوحة: شغّل ملف database/fix_admin_login.sql في Supabase SQL Editor وسيضيفه بالبريد مباشرة (الخطوة 2)، ثم أعد تسجيل الدخول. راجع docs/03-فحص-وإصلاح-دخول-المدير.md`);
+        } else {
+          ownRow = data;
+          renderCheck(list, 'admin-row', 'وجود صف لهذا الحساب في public.admin_users', 'ok', `موجود: ${data.full_name || 'بدون اسم'} — UID: ${data.user_id}`);
+        }
+      }
+
       if (!who.is_admin) {
-        renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'warn', 'الحساب صالح لكنه غير موجود في public.admin_users — أضفه من SQL Editor ثم أعد المحاولة.');
+        renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'warn', ownRow
+          ? 'الصف موجود لكن whoami أعاد is_admin = false — تحقق أن UID الصف يطابق UID الحساب أعلاه حرفياً.'
+          : 'الحساب نجح في تسجيل الدخول (Auth) لكنه غير موجود في public.admin_users — انظر فحص «وجود صف» أعلاه للإصلاح.');
         return;
       }
       renderCheck(list, 'whoami', 'التحقق من الصلاحية عبر whoami()', 'ok', `مدير معتمد: ${who.full_name || 'بدون اسم'}`);
@@ -371,7 +398,7 @@
       $('s-uid').textContent = session.user.id;
       $('s-name').textContent = '…';
       $('s-admin').textContent = '…';
-      await runAdminChecks();
+      await runAdminChecks(session);
     }
 
     $('login-form').addEventListener('submit', async (e) => {
