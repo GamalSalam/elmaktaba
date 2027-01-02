@@ -52,6 +52,14 @@
           <span>الطلبات</span>
           <span id="nav-orders-badge" class="nav-badge" hidden>0</span>
         </button>
+        <button class="admin-nav-item" type="button" data-tab="fulfillment">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2V4a1 1 0 0 1 1-1zm-1 8v2h8v-2H8zm0 4v2h5v-2H8z" fill="currentColor"/></svg>
+          <span>التجهيز</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="installments">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2H4V6zm0 4h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8zm10 3v2h4v-2h-4z" fill="currentColor"/></svg>
+          <span>التقسيط</span>
+        </button>
         <button class="admin-nav-item" type="button" data-tab="products">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5zm0 2.3L5.6 7.8 12 11.3l6.4-3.5L12 4.3zM5 9.6v5.9l6 3.3v-5.9L5 9.6zm8 9.2l6-3.3V9.6l-6 3.3v5.9z" fill="currentColor"/></svg>
           <span>المنتجات</span>
@@ -63,6 +71,10 @@
         <button class="admin-nav-item" type="button" data-tab="categories">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4V5zm0 6h16v2H4v-2zm0 6h10v2H4v-2z" fill="currentColor"/></svg>
           <span>التصنيفات</span>
+        </button>
+        <button class="admin-nav-item" type="button" data-tab="reports">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10h4v10H5zm5 0V4h4v16h-4zm5 0v-7h4v7h-4z" fill="currentColor"/></svg>
+          <span>التقارير</span>
         </button>
         <button class="admin-nav-item" type="button" data-tab="settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.8 7.8 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.3-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" fill="currentColor"/></svg>
@@ -97,9 +109,12 @@
       <main id="admin-main" class="admin-main" tabindex="-1">
         <section id="pane-dashboard" class="tab-pane" data-pane="dashboard" aria-label="لوحة القيادة"></section>
         <section id="pane-orders" class="tab-pane" data-pane="orders" aria-label="الطلبات" hidden></section>
+        <section id="pane-fulfillment" class="tab-pane" data-pane="fulfillment" aria-label="التجهيز والتسليم" hidden></section>
+        <section id="pane-installments" class="tab-pane" data-pane="installments" aria-label="عقود التقسيط" hidden></section>
         <section id="pane-products" class="tab-pane" data-pane="products" aria-label="المنتجات" hidden></section>
         <section id="pane-inventory" class="tab-pane" data-pane="inventory" aria-label="المخزون" hidden></section>
         <section id="pane-categories" class="tab-pane" data-pane="categories" aria-label="التصنيفات" hidden></section>
+        <section id="pane-reports" class="tab-pane" data-pane="reports" aria-label="التقارير" hidden></section>
         <section id="pane-settings" class="tab-pane" data-pane="settings" aria-label="الإعدادات" hidden></section>
       </main>
     </div>
@@ -146,6 +161,37 @@
       <div id="stock-modal-body" class="modal-body"></div>
     </div>
   </div>
+
+  <!-- نافذة التجهيز والتسليم -->
+  <div id="fulfillment-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-fulfillment-modal></div>
+    <div class="modal-card modal-lg admin-modal" role="dialog" aria-modal="true" aria-labelledby="fulfillment-modal-title">
+      <div class="modal-head">
+        <h2 id="fulfillment-modal-title">تجهيز الطلب</h2>
+        <button id="fulfillment-modal-close" class="icon-btn" type="button" aria-label="إغلاق نافذة التجهيز">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="fulfillment-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- نافذة عقد التقسيط -->
+  <div id="installment-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-installment-modal></div>
+    <div class="modal-card modal-lg admin-modal" role="dialog" aria-modal="true" aria-labelledby="installment-modal-title">
+      <div class="modal-head">
+        <h2 id="installment-modal-title">عقد التقسيط</h2>
+        <button id="installment-modal-close" class="icon-btn" type="button" aria-label="إغلاق نافذة العقد">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="installment-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- منطقة الطباعة (قائمة التجهيز) -->
+  <div id="print-area" class="print-area" aria-hidden="true"></div>
 
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 

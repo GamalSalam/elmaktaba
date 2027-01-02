@@ -39,6 +39,41 @@ export const ITEM_STATUS = {
   sold: { label: 'مباع', cls: 'st-ok' },
 };
 
+export const PAYMENT_ENTRY_TYPES = {
+  order_payment: 'دفعة طلب مباشر',
+  down_payment: 'مقدم عقد تقسيط',
+  installment_payment: 'قسط',
+  reversal: 'قيد عكس',
+};
+
+export const SALE_TYPES = {
+  direct: 'بيع مباشر',
+  installment: 'بيع بالتقسيط',
+};
+
+export const CONTRACT_STATUS = {
+  active: { label: 'نشط', cls: 'st-wait' },
+  overdue: { label: 'متأخر', cls: 'st-fail' },
+  completed: { label: 'مكتمل', cls: 'st-ok' },
+  cancelled: { label: 'ملغي', cls: 'st-muted' },
+};
+
+/** حالة العقد للعرض: active / overdue / completed / cancelled */
+export function contractDisplayStatus(contract, remaining) {
+  if (!contract) return 'active';
+  if (contract.contract_status === 'active' && Number(remaining) > 0 && contract.due_date) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(`${String(contract.due_date).slice(0, 10)}T00:00:00`);
+    if (!Number.isNaN(due.getTime()) && due < today) return 'overdue';
+  }
+  return contract.contract_status || 'active';
+}
+
+export function contractBadge(contract, remaining) {
+  return statusBadge(CONTRACT_STATUS, contractDisplayStatus(contract, remaining));
+}
+
 export const TX_TYPES = {
   opening: { label: 'رصيد افتتاحي', cls: 'st-info' },
   adjustment_in: { label: 'تسوية إضافة', cls: 'st-ok' },
@@ -58,7 +93,8 @@ export function statusBadge(map, key) {
 export function orderNeedsAttention(order) {
   if (!order) return false;
   if (order.order_status === 'new' || order.order_status === 'reviewing') return true;
-  return order.order_status === 'awaiting_payment' && order.payment_status === 'unpaid';
+  if (order.order_status === 'awaiting_payment' && order.payment_status === 'unpaid') return true;
+  return order.order_status === 'payment_submitted' && order.payment_status === 'pending_review';
 }
 
 /* ----------------------------- الصور ----------------------------- */

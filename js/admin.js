@@ -3,29 +3,36 @@
 // ---------------------------------------------------------------------
 // * حارس الصفحة (auth.js) يوجّه غير المدير إلى login.html؛ الحماية
 //   الحقيقية في RLS و RPC (private.assert_admin).
-// * التبويبات: dashboard / orders / products / inventory / categories / settings
+// * التبويبات: dashboard / orders / fulfillment / installments / products /
+//   inventory / categories / reports / settings
 // =====================================================================
 
 import { supabase, errorMessage } from './supabase.js';
-import { esc, formatMoney, formatDateTime, toast } from './utils.js';
+import { esc, formatMoney, formatDateTime, toast, toLocalDateInput } from './utils.js';
 import { guardAdminPage, adminLogout } from './auth.js';
 import {
   ORDER_STATUS, PAYMENT_STATUS, statusBadge, orderNeedsAttention,
   setBtnBusy, stateBox,
 } from './admin-ui.js';
 import { mountOrders, openOrderFromOutside } from './orders.js';
+import { mountFulfillment } from './fulfillment.js';
+import { mountInstallments } from './installments.js';
 import { mountProducts } from './products.js';
 import { mountInventory } from './inventory.js';
 import { mountSettings, mountCategories } from './settings.js';
+import { mountReports } from './reports.js';
 
 const LOGIN_URL = 'login.html';
 
 const TABS = {
   dashboard: { title: 'لوحة القيادة', sub: 'نظرة سريعة على الطلبات التي تحتاج متابعة والمخزون' },
-  orders: { title: 'الطلبات', sub: 'مراجعة طلبات العملاء، تعديل الكميات والأسعار، الاعتماد والحجز، الرفض أو الإلغاء' },
+  orders: { title: 'الطلبات', sub: 'مراجعة الطلبات، الاعتماد والحجز، تأكيد الدفع، البيع المباشر أو بالتقسيط، وعكس الدفعات' },
+  fulfillment: { title: 'التجهيز', sub: 'متابعة الطلبات بعد تأكيد البيع: بدء التجهيز، جاهز للاستلام، تسجيل التسليم، وطباعة قائمة التجهيز' },
+  installments: { title: 'التقسيط', sub: 'عقود التقسيط المرن، تسجيل دفعات الأقساط، عكس الدفعات، العقود المتأخرة وتذكير واتساب' },
   products: { title: 'المنتجات', sub: 'إضافة وتعديل المنتجات، الصور، الاستيراد والتصدير من CSV' },
   inventory: { title: 'المخزون', sub: 'أرصدة المخزون وتسوياته وسجل الحركات' },
   categories: { title: 'التصنيفات', sub: 'إضافة وتعديل وتعطيل تصنيفات المنتجات' },
+  reports: { title: 'التقارير', sub: 'تقارير المبيعات والمقبوضات والمخزون وأرصدة العملاء مع تصدير CSV' },
   settings: { title: 'الإعدادات', sub: 'بيانات المتجر، رقم واتساب المكتب، وطرق الدفع' },
 };
 
@@ -85,6 +92,10 @@ const ctx = {
   goTab: (tab) => switchTab(tab, { updateHash: true }),
   refreshOrdersBadge,
   refreshAll: () => manualRefresh(),
+  openContract: (contractId) => {
+    switchTab('installments', { updateHash: true });
+    paneOf('installments')?._installmentsApi?.openContract(contractId);
+  },
 };
 
 /* ============================ شارة الطلبات ============================ */
@@ -93,11 +104,12 @@ async function refreshOrdersBadge() {
   const badge = $('nav-orders-badge');
   if (!badge) return;
   try {
-    const [a, b] = await Promise.all([
+    const [a, b, c] = await Promise.all([
       supabase.from('orders').select('id', { count: 'exact', head: true }).in('order_status', ['new', 'reviewing']),
       supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'awaiting_payment').eq('payment_status', 'unpaid'),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'payment_submitted').eq('payment_status', 'pending_review'),
     ]);
-    const n = (a.count || 0) + (b.count || 0);
+    const n = (a.count || 0) + (b.count || 0) + (c.count || 0);
     badge.hidden = n === 0;
     badge.textContent = n > 99 ? '99+' : String(n);
   } catch {
@@ -134,12 +146,14 @@ async function loadDashboard() {
   const settings = state.settings || {};
   const threshold = Number(settings.low_stock_threshold ?? 5);
 
-  let counts, products, methods, pendingOrders;
+  let counts, products, methods, pendingOrders, overdueContracts;
   try {
-    const [newRes, revRes, waitRes, prodRes, pmRes, ordRes] = await Promise.all([
+    const [newRes, revRes, waitRes, proofRes, readyRes, prodRes, pmRes, ordRes, contractRes] = await Promise.all([
       supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'new'),
       supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'reviewing'),
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'awaiting_payment'),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'awaiting_payment').eq('payment_status', 'unpaid'),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'payment_submitted'),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('order_status', 'ready'),
       supabase.from('products').select('id,sku,name,sale_price,stock_quantity,reserved_quantity,is_active'),
       supabase.from('payment_methods').select('id').eq('is_active', true),
       supabase.from('orders')
@@ -147,13 +161,25 @@ async function loadDashboard() {
         .in('order_status', ['new', 'reviewing', 'awaiting_payment', 'payment_submitted', 'payment_confirmed'])
         .order('created_at', { ascending: false })
         .limit(8),
+      supabase.from('installment_contracts').select('id,due_date,contract_status').eq('contract_status', 'active'),
     ]);
-    const firstErr = [newRes, revRes, waitRes, prodRes, pmRes, ordRes].find((r) => r.error)?.error;
+    const firstErr = [newRes, revRes, waitRes, proofRes, readyRes, prodRes, pmRes, ordRes, contractRes].find((r) => r.error)?.error;
     if (firstErr) throw firstErr;
-    counts = { new: newRes.count || 0, reviewing: revRes.count || 0, awaiting: waitRes.count || 0 };
+    counts = {
+      new: newRes.count || 0,
+      reviewing: revRes.count || 0,
+      awaiting: waitRes.count || 0,
+      proof: proofRes.count || 0,
+      ready: readyRes.count || 0,
+    };
     products = prodRes.data || [];
     methods = pmRes.data || [];
-    pendingOrders = ordRes.data || [];
+    pendingOrders = (ordRes.data || []).slice().sort((a, b) => (
+      Number(orderNeedsAttention(b)) - Number(orderNeedsAttention(a))
+      || new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    ));
+    const todayStr = toLocalDateInput();
+    overdueContracts = (contractRes.data || []).filter((c) => c.due_date && String(c.due_date).slice(0, 10) < todayStr).length;
   } catch (err) {
     pane.innerHTML = stateBox({
       title: 'تعذّر تحميل لوحة القيادة',
@@ -220,6 +246,21 @@ async function loadDashboard() {
         <span class="stat-label">بانتظار الدفع (محجوز)</span>
         <strong class="stat-value">${counts.awaiting}</strong>
         <span class="stat-foot">كميات محجوزة مؤقتاً</span>
+      </button>
+      <button type="button" class="stat-card stat-btn ${counts.proof ? 'stat-warn' : ''}" data-dash-go="orders">
+        <span class="stat-label">إثباتات دفع بانتظار التأكيد</span>
+        <strong class="stat-value">${counts.proof}</strong>
+        <span class="stat-foot">أرسل العميل إثبات الدفع — راجع المبلغ وأكّده</span>
+      </button>
+      <button type="button" class="stat-card stat-btn ${counts.ready ? 'stat-info' : ''}" data-dash-go="fulfillment">
+        <span class="stat-label">جاهز للاستلام</span>
+        <strong class="stat-value">${counts.ready}</strong>
+        <span class="stat-foot">طلبات مكتملة التجهيز بانتظار التسليم</span>
+      </button>
+      <button type="button" class="stat-card stat-btn ${overdueContracts ? 'stat-fail' : 'stat-ok'}" data-dash-go="installments">
+        <span class="stat-label">عقود تقسيط متأخرة</span>
+        <strong class="stat-value">${overdueContracts}</strong>
+        <span class="stat-foot">${overdueContracts ? 'تجاوزت تاريخ الاستحقاق وفيها رصيد' : 'لا توجد عقود متأخرة'}</span>
       </button>
       <button type="button" class="stat-card stat-btn ${outCount ? 'stat-fail' : (lowList.length ? 'stat-warn' : 'stat-ok')}" data-dash-go="inventory">
         <span class="stat-label">أصناف تحتاج متابعة مخزون</span>
@@ -345,6 +386,12 @@ function mountTab(tab) {
     case 'orders':
       mountOrders(pane, ctx);
       break;
+    case 'fulfillment':
+      mountFulfillment(pane, ctx);
+      break;
+    case 'installments':
+      mountInstallments(pane, ctx);
+      break;
     case 'products':
       mountProducts(pane, ctx);
       break;
@@ -353,6 +400,9 @@ function mountTab(tab) {
       break;
     case 'categories':
       mountCategories(pane, ctx);
+      break;
+    case 'reports':
+      mountReports(pane, ctx);
       break;
     case 'settings':
       mountSettings(pane, ctx);
@@ -412,6 +462,12 @@ async function manualRefresh() {
       case 'orders':
         paneOf('orders')._ordersApi?.refresh();
         break;
+      case 'fulfillment':
+        paneOf('fulfillment')._fulfillmentApi?.refresh();
+        break;
+      case 'installments':
+        paneOf('installments')._installmentsApi?.refresh();
+        break;
       case 'products':
         paneOf('products')._productsApi?.refresh();
         break;
@@ -420,6 +476,9 @@ async function manualRefresh() {
         break;
       case 'categories':
         mountCategories(paneOf('categories'), ctx);
+        break;
+      case 'reports':
+        paneOf('reports')._reportsApi?.refresh();
         break;
       case 'settings':
         mountSettings(paneOf('settings'), ctx);

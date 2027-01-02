@@ -79,6 +79,115 @@ export function buildCustomerOrderMessage({
   return `${greeting}\nمعك ${name} بخصوص طلبك رقم ${orderNumber || '—'}.\nنود تأكيد تفاصيل الطلب معك.`;
 }
 
+/** تعليمات الدفع / الموافقة على الطلب بعد الاعتماد والحجز */
+export function buildPaymentInstructionsMessage({
+  storeName,
+  orderNumber,
+  customerName,
+  amountText,
+  paymentMethodName,
+  instructions,
+  expiresText,
+}) {
+  const name = storeName || 'المكتبة';
+  const greeting = customerName ? `مرحباً ${customerName}،` : 'مرحباً،';
+  const lines = [];
+  lines.push(greeting);
+  lines.push(`تمت الموافقة على طلبك رقم ${orderNumber || '—'} من ${name}.`);
+  if (amountText) lines.push(`المبلغ المطلوب: ${amountText}`);
+  if (paymentMethodName) lines.push(`طريقة الدفع: ${paymentMethodName}`);
+  const extra = String(instructions || '').trim();
+  if (extra) {
+    lines.push('تعليمات الدفع:');
+    lines.push(extra);
+  } else {
+    lines.push('يرجى تحويل المبلغ المطلوب ثم إرسال صورة أو إشعار التحويل عبر واتساب.');
+  }
+  if (expiresText) lines.push(`آخر موعد لتأكيد الدفع: ${expiresText}`);
+  lines.push('بعد إرسال إثبات الدفع سنؤكد الاستلام ونبدأ تجهيز طلبك.');
+  return lines.join('\n');
+}
+
+/** تأكيد استلام الدفع للعميل */
+export function buildPaymentReceivedMessage({
+  storeName,
+  orderNumber,
+  customerName,
+  amountText,
+  paymentMethodName,
+  receiptNumber,
+}) {
+  const name = storeName || 'المكتبة';
+  const greeting = customerName ? `مرحباً ${customerName}،` : 'مرحباً،';
+  const lines = [];
+  lines.push(greeting);
+  lines.push(`تم استلام وتأكيد دفعتك${amountText ? ` بمبلغ ${amountText}` : ''} لصالح طلبك رقم ${orderNumber || '—'} من ${name}.`);
+  if (paymentMethodName) lines.push(`طريقة الدفع: ${paymentMethodName}`);
+  if (receiptNumber) lines.push(`رقم الإيصال: ${receiptNumber}`);
+  lines.push('شكراً لك، وسنوافيك بحالة تجهيز الطلب.');
+  return lines.join('\n');
+}
+
+/** إشعار جاهزية الطلب للاستلام */
+export function buildOrderReadyMessage({
+  storeName,
+  orderNumber,
+  customerName,
+  storeAddress,
+}) {
+  const name = storeName || 'المكتبة';
+  const greeting = customerName ? `مرحباً ${customerName}،` : 'مرحباً،';
+  const lines = [];
+  lines.push(greeting);
+  lines.push(`طلبك رقم ${orderNumber || '—'} من ${name} أصبح جاهزاً للاستلام.`);
+  if (storeAddress) lines.push(`العنوان: ${storeAddress}`);
+  lines.push('يرجى التواصل معنا لتحديد موعد الاستلام. نتشرف بخدمتك.');
+  return lines.join('\n');
+}
+
+/** إشعار رفض أو إلغاء الطلب (مع السبب إن وُجد) */
+export function buildOrderCancelledMessage({
+  storeName,
+  orderNumber,
+  customerName,
+  rejected = false,
+  reason,
+}) {
+  const name = storeName || 'المكتبة';
+  const greeting = customerName ? `مرحباً ${customerName}،` : 'مرحباً،';
+  const lines = [];
+  lines.push(greeting);
+  lines.push(`نعتذر من ${name}؛ ${rejected ? 'تعذّر قبول طلبك' : 'تم إلغاء طلبك'} رقم ${orderNumber || '—'}.`);
+  const why = String(reason || '').trim();
+  if (why) lines.push(`السبب: ${why}`);
+  lines.push('نعتذر عن أي إزعاج، ويسعدنا مساعدتك في أي طلب آخر.');
+  return lines.join('\n');
+}
+
+/** تذكير العميل بقسط مستحق على عقد تقسيط */
+export function buildInstallmentReminderMessage({
+  storeName,
+  customerName,
+  contractNumber,
+  orderNumber,
+  totalText,
+  paidText,
+  remainingText,
+  dueDateText,
+}) {
+  const name = storeName || 'المكتبة';
+  const greeting = customerName ? `مرحباً ${customerName}،` : 'مرحباً،';
+  const lines = [];
+  lines.push(greeting);
+  lines.push(`تذكير ودّي من ${name} بخصوص عقد التقسيط رقم ${contractNumber || '—'}${orderNumber ? ` (طلب ${orderNumber})` : ''}:`);
+  if (totalText) lines.push(`إجمالي العقد: ${totalText}`);
+  if (paidText) lines.push(`المدفوع: ${paidText}`);
+  if (remainingText) lines.push(`المتبقي: ${remainingText}`);
+  if (dueDateText) lines.push(`تاريخ الاستحقاق: ${dueDateText}`);
+  lines.push('يرجى التواصل معنا لتسوية المستحق. شكراً لك.');
+  return lines.join('\n');
+}
+
 /** رابط جاهز لمراسلة المكتب (أو null إذا لم يُضبط رقم المكتب بعد) */
 export function storeWhatsAppLink(storePhone, message) {
   return waLink(storePhone, message);

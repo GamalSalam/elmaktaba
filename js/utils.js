@@ -40,6 +40,38 @@ export function formatDateTime(value) {
   }
 }
 
+/** تنسيق التاريخ فقط (بدون وقت) بالعربية */
+export function formatDate(value) {
+  if (!value) return '—';
+  const raw = String(value);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00`) : new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  try {
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium' }).format(d);
+  } catch {
+    return d.toLocaleDateString('ar-EG');
+  }
+}
+
+/** قيمة حقل <input type="date"> بالتاريخ المحلي (YYYY-MM-DD) */
+export function toLocalDateInput(value = new Date()) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/** قيمة حقل <input type="datetime-local"> بالتوقيت المحلي (YYYY-MM-DDTHH:mm) */
+export function toLocalDateTimeInput(value = new Date()) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const h = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${toLocalDateInput(d)}T${h}:${mi}`;
+}
+
 /** توليد UUID (v4) للمفاتيح الفريدة (Idempotency) */
 export function uuid() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
